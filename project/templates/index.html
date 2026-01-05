@@ -1,0 +1,44 @@
+{% extends "layout.html" %}
+
+{% block title %}TaskMaster AI{% endblock %}
+
+{% block content %}
+<div class="row align-items-center py-4">
+    <div class="col-lg-6 mb-4">
+        <p class="text-uppercase text-primary fw-semibold small mb-2">Sistema Inteligente de Tarefas</p>
+        <h1 class="display-5 fw-bold mb-3">Organize, priorize e conclua com o TaskMaster AI.</h1>
+        <p class="text-muted mb-4">
+            Gere tarefas, receba sugestões de prioridade com IA e acompanhe sua produtividade em um dashboard simples.
+        </p>
+        <div class="d-flex gap-2 flex-wrap">
+            <a class="btn btn-primary btn-lg" href="{{ url_for('register') }}">
+                <i class="fas fa-rocket"></i> Comece Agora
+            </a>
+            <a class="btn btn-outline-primary btn-lg" href="{{ url_for('login') }}">
+                <i class="fas fa-sign-in-alt"></i> Entrar
+            </a>
+        </div>
+        <div class="mt-4 text-muted">
+            <i class="fas fa-check-circle text-success me-2"></i> Autenticação segura
+            <span class="mx-2">•</span>
+            <i class="fas fa-bolt text-warning me-2"></i> Sugestões com IA
+            <span class="mx-2">•</span>
+            <i class="fas fa-chart-line text-info me-2"></i> Estatísticas em tempo real
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-lg">
+            <div class="card-body p-4">
+                <h5 class="fw-bold mb-3"><i class="fas fa-eye"></i> Veja o que o TaskMaster AI faz</h5>
+                <ul class="list-unstyled mb-0">
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Prioriza tarefas automaticamente com base em prazo e contexto.</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Acompanha progresso e exibe insights rápidos.</li>
+                    <li class="mb-2"><i class="fas fa-check text-success me-2"></i> Interface simples para criar, editar e concluir tarefas.</li>
+                </ul>
+                <hr>
+                <p class="text-muted mb-0">Pronto para começar? Clique em <strong>Comece Agora</strong> para criar sua conta.</p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

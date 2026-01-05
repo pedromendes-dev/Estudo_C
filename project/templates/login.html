@@ -1,0 +1,179 @@
+{% extends "layout.html" %}
+
+{% block title %}Login - TaskMaster AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6 col-lg-4">
+        <div class="card border-0 shadow-lg fade-in">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">
+                        <i class="fas fa-sign-in-alt text-primary"></i> Login
+                    </h2>
+                    <p class="text-muted">Acesse sua conta para gerenciar suas tarefas</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('login') }}" class="needs-validation" novalidate>
+                    <div class="mb-3">
+                        <label for="username" class="form-label">
+                            <i class="fas fa-user"></i> Nome de Usuário
+                        </label>
+                        <input type="text" class="form-control" id="username" name="username"
+                               required autofocus>
+                        <div class="invalid-feedback">
+                            Por favor, insira seu nome de usuário.
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="password" class="form-label">
+                            <i class="fas fa-lock"></i> Senha
+                        </label>
+                        <div class="input-group">
+                            <input type="password" class="form-control" id="password" name="password" required>
+                            <button class="btn btn-outline-secondary" type="button" id="toggle-password">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                        </div>
+                        <div class="invalid-feedback">
+                            Por favor, insira sua senha.
+                        </div>
+                        <div class="form-text text-end">
+                            <a href="#" data-bs-toggle="modal" data-bs-target="#forgotPasswordModal">
+                                Esqueceu a senha?
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="remember" name="remember">
+                            <label class="form-check-label" for="remember">
+                                Manter-me conectado
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-sign-in-alt"></i> Entrar
+                        </button>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus"></i> Criar Nova Conta
+                        </a>
+                    </div>
+
+                    <div class="text-center">
+                        <p class="text-muted mb-0">Ou entre com:</p>
+                        <div class="d-flex justify-content-center gap-2 mt-2">
+                            <button type="button" class="btn btn-outline-dark btn-sm">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                            <button type="button" class="btn btn-outline-dark btn-sm">
+                                <i class="fab fa-github"></i> GitHub
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="mt-4 text-center">
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb"></i>
+                        <small>
+                            Use: <strong>demo</strong> / <strong>demo123</strong> para teste
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                <i class="fas fa-shield-alt"></i> Sua segurança é nossa prioridade
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Esqueci Senha -->
+<div class="modal fade" id="forgotPasswordModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-key"></i> Recuperar Senha</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>Digite seu email para receber instruções de recuperação de senha:</p>
+                <div class="mb-3">
+                    <input type="email" class="form-control" id="recovery-email"
+                           placeholder="seu@email.com">
+                </div>
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <small>Funcionalidade em desenvolvimento</small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="send-recovery">
+                    <i class="fas fa-paper-plane"></i> Enviar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const toggleButton = document.getElementById('toggle-password');
+    const eyeIcon = toggleButton.querySelector('i');
+
+    // Alternar visibilidade da senha
+    toggleButton.addEventListener('click', function() {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+
+        // Alternar ícone
+        eyeIcon.className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+
+    // Validação do formulário
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+
+    // Recuperação de senha (simulada)
+    const sendRecoveryBtn = document.getElementById('send-recovery');
+    sendRecoveryBtn.addEventListener('click', function() {
+        const email = document.getElementById('recovery-email').value;
+        if (email && email.includes('@')) {
+            alert(`Instruções enviadas para: ${email}\n\nNota: Esta é uma demonstração.`);
+            const modal = bootstrap.Modal.getInstance(document.getElementById('forgotPasswordModal'));
+            modal.hide();
+        } else {
+            alert('Por favor, insira um email válido.');
+        }
+    });
+
+    // Enter para enviar
+    document.addEventListener('keypress', function(e) {
+        if (e.key === 'Enter' && document.activeElement.id !== 'password') {
+            document.getElementById('username').focus();
+        }
+    });
+
+    // Foco automático no campo de usuário
+    document.getElementById('username').focus();
+});
+</script>
+{% endblock %}

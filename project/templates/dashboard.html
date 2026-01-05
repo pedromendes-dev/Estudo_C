@@ -1,0 +1,511 @@
+{% extends "layout.html" %}
+
+{% block title %}Dashboard - TaskMaster AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h3 fw-bold">
+                <i class="fas fa-tachometer-alt text-primary"></i> Dashboard
+            </h1>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown">
+                    <i class="fas fa-calendar-alt"></i> {{ date_today.strftime('%d/%m/%Y') }}
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#">
+                        <i class="fas fa-sync-alt"></i> Atualizar
+                    </a></li>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="{{ url_for('analytics') }}">
+                        <i class="fas fa-chart-line"></i> Ver Análises Detalhadas
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="text-muted">Bem-vindo de volta, {{ current_user.username }}! Aqui está seu resumo de produtividade.</p>
+    </div>
+</div>
+
+<h2 class="h5 text-muted mb-3">Estatísticas</h2>
+
+<!-- Stats Cards -->
+<div class="dashboard-grid mb-4">
+    <div class="stat-card">
+        <div class="stat-icon text-primary">
+            <i class="fas fa-tasks"></i>
+        </div>
+        <div class="stat-number">{{ total_tasks }}</div>
+        <div class="stat-label">Total de Tarefas</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon text-success">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-number">{{ completed_tasks }}</div>
+        <div class="stat-label">Concluídas</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon text-warning">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-number">{{ pending_tasks }}</div>
+        <div class="stat-label">Pendentes</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon text-danger">
+            <i class="fas fa-exclamation-triangle"></i>
+        </div>
+        <div class="stat-number">{{ overdue_tasks }}</div>
+        <div class="stat-label">Atrasadas</div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Tarefas Recentes -->
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-history"></i> Tarefas Recentes
+                    <a href="{{ url_for('tasks') }}" class="float-end btn btn-sm btn-light">
+                        Ver Todas <i class="fas fa-arrow-right"></i>
+                    </a>
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="task-list">
+                    {% if recent_tasks %}
+                        {% for task in recent_tasks %}
+                        <div class="task-item" data-task-id="{{ task.id }}"
+                             data-due-date="{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '' }}">
+                            <div class="task-checkbox">
+                                <input type="checkbox" class="form-check-input"
+                                       value="{{ task.id }}" {% if task.status == 'completed' %}checked disabled{% endif %}>
+                            </div>
+                            <div class="task-content">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <h6 class="task-title mb-1 {% if task.status == 'completed' %}text-decoration-line-through text-muted{% endif %}">
+                                            {{ task.title }}
+                                            <span class="badge bg-priority-{{ task.priority }} ms-2">
+                                                {{ task.priority|title }}
+                                            </span>
+                                        </h6>
+                                        <p class="task-description text-muted mb-1 small">
+                                            {{ task.description[:100] }}{% if task.description|length > 100 %}...{% endif %}
+                                        </p>
+                                        <div class="task-meta">
+                                            <small class="text-muted">
+                                                <i class="fas fa-calendar"></i>
+                                                {% if task.due_date %}
+                                                    {{ task.due_date.strftime('%d/%m/%Y') }}
+                                                {% else %}
+                                                    Sem prazo
+                                                {% endif %}
+                                            </small>
+                                            <small class="text-muted">
+                                                <i class="fas fa-tag"></i> {{ task.category }}
+                                            </small>
+                                            <small class="status-badge badge bg-status-{{ task.status }}">
+                                                {{ task.status|replace('_', ' ')|title }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                    <div class="task-actions">
+                                        {% if task.status != 'completed' %}
+                                        <button class="btn btn-sm btn-success btn-complete"
+                                                data-task-id="{{ task.id }}">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        {% endif %}
+                                        <a href="{{ url_for('edit_task', task_id=task.id) }}"
+                                           class="btn btn-sm btn-primary">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="text-center py-4">
+                            <i class="fas fa-inbox fa-3x text-muted mb-3"></i>
+                            <p class="text-muted">Nenhuma tarefa encontrada.</p>
+                            <a href="{{ url_for('add_task') }}" class="btn btn-primary">
+                                <i class="fas fa-plus"></i> Criar Primeira Tarefa
+                            </a>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Insights da IA -->
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-robot"></i> Insights da IA
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="insights-container">
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-lightbulb"></i>
+                            </div>
+                            <h6 class="insight-title">Dica do Dia</h6>
+                        </div>
+                        <div class="insight-content">
+                            {{ insights.tip_of_the_day if insights else "Divida tarefas grandes em subtarefas de 25 minutos." }}
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-chart-line"></i>
+                            </div>
+                            <h6 class="insight-title">Sua Produtividade</h6>
+                        </div>
+                        <div class="insight-content">
+                            {% if insights %}
+                                {{ insights.insight_1 }}
+                            {% else %}
+                                📊 Você completa 78% das tarefas no prazo - acima da média!
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="insight-card">
+                        <div class="insight-header">
+                            <div class="insight-icon">
+                                <i class="fas fa-calendar-check"></i>
+                            </div>
+                            <h6 class="insight-title">Melhor Horário</h6>
+                        </div>
+                        <div class="insight-content">
+                            {% if insights %}
+                                {{ insights.insight_2 }}
+                            {% else %}
+                                ⏰ Sua produtividade é maior nas segundas e quartas-feiras
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="quick-actions">
+                    <a href="{{ url_for('add_task') }}" class="quick-action-btn">
+                        <i class="fas fa-plus-circle"></i>
+                        Nova Tarefa
+                    </a>
+                    <a href="{{ url_for('tasks') }}" class="quick-action-btn">
+                        <i class="fas fa-list-check"></i>
+                        Ver Todas
+                    </a>
+                    <button class="quick-action-btn" onclick="window.TaskMasterAI.showAlert('Funcionalidade em desenvolvimento', 'info')">
+                        <i class="fas fa-bolt"></i>
+                        Foco Rápido
+                    </button>
+                    <button class="quick-action-btn" onclick="window.TaskMasterAI.showAlert('Funcionalidade em desenvolvimento', 'info')">
+                        <i class="fas fa-brain"></i>
+                        IA Sugere
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <!-- Calendário -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-alt"></i> Calendário
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="calendar-widget">
+                    <div class="calendar-header">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="prevMonth()">
+                            <i class="fas fa-chevron-left"></i>
+                        </button>
+                        <span class="calendar-month" id="current-month">
+                            {{ date_today.strftime('%B %Y') }}
+                        </span>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="nextMonth()">
+                            <i class="fas fa-chevron-right"></i>
+                        </button>
+                    </div>
+
+                    <div class="calendar-grid" id="calendar-days">
+                        <!-- Dias serão gerados por JavaScript -->
+                        <div class="calendar-day-header">Dom</div>
+                        <div class="calendar-day-header">Seg</div>
+                        <div class="calendar-day-header">Ter</div>
+                        <div class="calendar-day-header">Qua</div>
+                        <div class="calendar-day-header">Qui</div>
+                        <div class="calendar-day-header">Sex</div>
+                        <div class="calendar-day-header">Sáb</div>
+
+                        {% for day in range(35) %}
+                        <div class="calendar-day {% if day == date_today.day %}today{% endif %}">
+                            {{ day + 1 if day < 31 else '' }}
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Gráfico de Produtividade -->
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Produtividade Semanal
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="productivityChart"></canvas>
+                </div>
+                <div class="text-center mt-3">
+                    <div class="btn-group" role="group">
+                        <button type="button" class="btn btn-sm btn-outline-primary active"
+                                onclick="changeChartType('week')">Semana</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="changeChartType('month')">Mês</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary"
+                                onclick="changeChartType('year')">Ano</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Configurar data atual
+const currentDate = new Date();
+const currentMonth = currentDate.getMonth();
+const currentYear = currentDate.getFullYear();
+
+function generateCalendar(month = currentMonth, year = currentYear) {
+    const monthNames = [
+        "Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho",
+        "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"
+    ];
+
+    // Atualizar mês atual
+    document.getElementById('current-month').textContent = `${monthNames[month]} ${year}`;
+
+    // Gerar dias do calendário
+    const firstDay = new Date(year, month, 1);
+    const lastDay = new Date(year, month + 1, 0);
+    const daysInMonth = lastDay.getDate();
+    const startingDay = firstDay.getDay();
+
+    const calendarGrid = document.getElementById('calendar-days');
+    // Limpar dias existentes (mantendo cabeçalhos)
+    for (let i = 7; i < calendarGrid.children.length; i++) {
+        calendarGrid.children[i].remove();
+    }
+
+    // Adicionar dias vazios no início
+    for (let i = 0; i < startingDay; i++) {
+        const emptyDay = document.createElement('div');
+        emptyDay.className = 'calendar-day';
+        calendarGrid.appendChild(emptyDay);
+    }
+
+    // Adicionar dias do mês
+    for (let day = 1; day <= daysInMonth; day++) {
+        const dayElement = document.createElement('div');
+        dayElement.className = 'calendar-day';
+        dayElement.textContent = day;
+
+        // Marcar hoje
+        if (day === currentDate.getDate() &&
+            month === currentDate.getMonth() &&
+            year === currentDate.getFullYear()) {
+            dayElement.classList.add('today');
+        }
+
+        // Marcar dias com tarefas (simulado)
+        if (Math.random() > 0.7) {
+            dayElement.classList.add('has-tasks');
+            dayElement.title = `${day} tarefas`;
+        }
+
+        calendarGrid.appendChild(dayElement);
+    }
+}
+
+function prevMonth() {
+    currentMonth--;
+    if (currentMonth < 0) {
+        currentMonth = 11;
+        currentYear--;
+    }
+    generateCalendar(currentMonth, currentYear);
+}
+
+function nextMonth() {
+    currentMonth++;
+    if (currentMonth > 11) {
+        currentMonth = 0;
+        currentYear++;
+    }
+    generateCalendar(currentMonth, currentYear);
+}
+
+// Inicializar calendário
+generateCalendar();
+
+// Gráfico de produtividade
+let productivityChart;
+function initProductivityChart() {
+    const ctx = document.getElementById('productivityChart').getContext('2d');
+
+    productivityChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom'],
+            datasets: [{
+                label: 'Tarefas Concluídas',
+                data: [12, 19, 8, 15, 12, 10, 7],
+                backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                borderColor: 'rgba(54, 162, 235, 1)',
+                borderWidth: 1
+            }, {
+                label: 'Tarefas Criadas',
+                data: [5, 8, 12, 6, 9, 4, 3],
+                backgroundColor: 'rgba(255, 206, 86, 0.7)',
+                borderColor: 'rgba(255, 206, 86, 1)',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Quantidade'
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    position: 'top',
+                },
+                tooltip: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        }
+    });
+}
+
+function changeChartType(type) {
+    if (productivityChart) {
+        productivityChart.destroy();
+    }
+
+    const labels = type === 'week'
+        ? ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
+        : type === 'month'
+        ? ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4']
+        : ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+
+    const data = type === 'week'
+        ? [12, 19, 8, 15, 12, 10, 7]
+        : type === 'month'
+        ? [45, 52, 48, 60]
+        : [120, 145, 130, 160, 155, 170, 180, 175, 165, 185, 190, 200];
+
+    const ctx = document.getElementById('productivityChart').getContext('2d');
+    productivityChart = new Chart(ctx, {
+        type: type === 'year' ? 'line' : 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Produtividade',
+                data: data,
+                backgroundColor: type === 'year'
+                    ? 'rgba(75, 192, 192, 0.2)'
+                    : 'rgba(54, 162, 235, 0.7)',
+                borderColor: type === 'year'
+                    ? 'rgba(75, 192, 192, 1)'
+                    : 'rgba(54, 162, 235, 1)',
+                borderWidth: 2,
+                fill: type === 'year'
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+// Inicializar gráfico
+document.addEventListener('DOMContentLoaded', function() {
+    initProductivityChart();
+
+    // Atualizar contadores
+    const counters = document.querySelectorAll('.stat-number');
+    counters.forEach(counter => {
+        const target = parseInt(counter.textContent);
+        animateCounter(counter, 0, target, 1000);
+    });
+
+    function animateCounter(element, start, end, duration) {
+        let startTime = null;
+
+        function updateCounter(timestamp) {
+            if (!startTime) startTime = timestamp;
+            const progress = timestamp - startTime;
+            const percentage = Math.min(progress / duration, 1);
+
+            const value = Math.floor(percentage * (end - start) + start);
+            element.textContent = value;
+
+            if (percentage < 1) {
+                requestAnimationFrame(updateCounter);
+            }
+        }
+
+        requestAnimationFrame(updateCounter);
+    }
+});
+</script>
+{% endblock %}

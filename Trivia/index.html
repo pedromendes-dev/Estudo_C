@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trivia Quiz</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Trivia Quiz</h1>
+
+        <!-- Part 1: Multiple Choice Question -->
+        <div class="question-section">
+            <h2>Part 1: Multiple Choice</h2>
+            <h3>What is the approximate ratio of people to sheep in New Zealand?</h3>
+
+            <div class="options">
+                <button class="option" data-correct="false">6 people per 1 sheep</button>
+                <button class="option" data-correct="false">3 people per 1 sheep</button>
+                <button class="option" data-correct="false">1 person per 1 sheep</button>
+                <button class="option" data-correct="false">1 person per 3 sheep</button>
+                <button class="option" data-correct="true">1 person per 6 sheep</button>
+            </div>
+
+            <div id="feedback1" class="feedback"></div>
+        </div>
+
+        <!-- Part 2: Free Response Question -->
+        <div class="question-section">
+            <h2>Part 2: Free Response</h2>
+            <h3>In which country is it illegal to own only one guinea pig, as a lone guinea pig might get lonely?</h3>
+
+            <div class="input-section">
+                <input type="text" id="answer-input" placeholder="Type your answer here...">
+                <button id="check-answer">Check Answer</button>
+            </div>
+
+            <div id="feedback2" class="feedback"></div>
+        </div>
+
+        <!-- Additional Questions (Optional) -->
+        <div class="question-section">
+            <h2>Part 3: Multiple Choice</h2>
+            <h3>What is the largest planet in our solar system?</h3>
+
+            <div class="options">
+                <button class="option" data-correct="false">Earth</button>
+                <button class="option" data-correct="true">Jupiter</button>
+                <button class="option" data-correct="false">Saturn</button>
+                <button class="option" data-correct="false">Mars</button>
+            </div>
+
+            <div id="feedback3" class="feedback"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

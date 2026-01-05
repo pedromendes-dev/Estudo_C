@@ -1,0 +1,257 @@
+{% extends "layout.html" %}
+
+{% block title %}Editar Tarefa - TaskMaster AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0">
+                    <i class="fas fa-edit"></i> Editar Tarefa
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('edit_task', task_id=task.id) }}" class="needs-validation" novalidate>
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="title" class="form-label">
+                                <i class="fas fa-heading"></i> Título da Tarefa *
+                            </label>
+                            <input type="text" class="form-control" id="title" name="title"
+                                   value="{{ task.title }}" required minlength="3" maxlength="200">
+                            <div class="invalid-feedback">
+                                Por favor, insira um título (3-200 caracteres).
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Sugestão Anterior da IA</label>
+                            <div>
+                                {% if task.ai_suggested_priority %}
+                                <span class="badge bg-info">
+                                    IA sugeriu: {{ task.ai_suggested_priority|title }}
+                                </span>
+                                {% else %}
+                                <span class="text-muted">Nenhuma sugestão</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label for="description" class="form-label">
+                                <i class="fas fa-align-left"></i> Descrição
+                            </label>
+                            <textarea class="form-control" id="description" name="description"
+                                      rows="3">{{ task.description or '' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="priority" class="form-label">
+                                <i class="fas fa-flag"></i> Prioridade
+                            </label>
+                            <select class="form-select" id="priority" name="priority" required>
+                                <option value="low" {% if task.priority == 'low' %}selected{% endif %}>Baixa</option>
+                                <option value="medium" {% if task.priority == 'medium' %}selected{% endif %}>Média</option>
+                                <option value="high" {% if task.priority == 'high' %}selected{% endif %}>Alta</option>
+                                <option value="critical" {% if task.priority == 'critical' %}selected{% endif %}>Crítica</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="status" class="form-label">
+                                <i class="fas fa-tasks"></i> Status
+                            </label>
+                            <select class="form-select" id="status" name="status" required>
+                                <option value="pending" {% if task.status == 'pending' %}selected{% endif %}>Pendente</option>
+                                <option value="in_progress" {% if task.status == 'in_progress' %}selected{% endif %}>Em Andamento</option>
+                                <option value="completed" {% if task.status == 'completed' %}selected{% endif %}>Concluída</option>
+                                <option value="overdue" {% if task.status == 'overdue' %}selected{% endif %}>Atrasada</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">
+                                <i class="fas fa-tag"></i> Categoria
+                            </label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="Geral" {% if task.category == 'Geral' %}selected{% endif %}>Geral</option>
+                                <option value="Trabalho" {% if task.category == 'Trabalho' %}selected{% endif %}>Trabalho</option>
+                                <option value="Estudo" {% if task.category == 'Estudo' %}selected{% endif %}>Estudo</option>
+                                <option value="Pessoal" {% if task.category == 'Pessoal' %}selected{% endif %}>Pessoal</option>
+                                <option value="Saúde" {% if task.category == 'Saúde' %}selected{% endif %}>Saúde</option>
+                                <option value="Financeiro" {% if task.category == 'Financeiro' %}selected{% endif %}>Financeiro</option>
+                                <option value="Outros" {% if task.category == 'Outros' %}selected{% endif %}>Outros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="due_date" class="form-label">
+                                <i class="fas fa-calendar-day"></i> Data de Vencimento
+                            </label>
+                            <input type="date" class="form-control" id="due_date" name="due_date"
+                                   value="{% if task.due_date %}{{ task.due_date.strftime('%Y-%m-%d') }}{% endif %}">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="estimated_time" class="form-label">
+                                <i class="fas fa-clock"></i> Tempo Estimado (minutos)
+                            </label>
+                            <input type="number" class="form-control" id="estimated_time"
+                                   name="estimated_time" value="{{ task.estimated_time or '' }}"
+                                   min="1" max="480">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="actual_time" class="form-label">
+                                <i class="fas fa-stopwatch"></i> Tempo Real (minutos)
+                            </label>
+                            <input type="number" class="form-control" id="actual_time"
+                                   name="actual_time" value="{{ task.actual_time or '' }}"
+                                   min="1" max="480">
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-12">
+                            <label for="tags" class="form-label">
+                                <i class="fas fa-tags"></i> Tags
+                            </label>
+                            <input type="text" class="form-control" id="tags" name="tags"
+                                   value="{{ task.tags or '' }}"
+                                   placeholder="Ex: urgente, relatório, cliente (separados por vírgula)">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Salvar Alterações
+                        </button>
+                        <a href="{{ url_for('tasks') }}" class="btn btn-outline-secondary btn-lg ms-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <a href="{{ url_for('delete_task', task_id=task.id) }}"
+                           class="btn btn-danger btn-lg ms-md-2"
+                           onclick="return confirm('Tem certeza que deseja excluir esta tarefa?')">
+                            <i class="fas fa-trash"></i> Excluir
+                        </a>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6><i class="fas fa-info-circle"></i> Informações da Tarefa</h6>
+                                <ul class="list-unstyled">
+                                    <li class="mb-1">
+                                        <small class="text-muted">Criada em:</small>
+                                        <br>
+                                        {{ task.created_at.strftime('%d/%m/%Y %H:%M') }}
+                                    </li>
+                                    <li class="mb-1">
+                                        <small class="text-muted">Última atualização:</small>
+                                        <br>
+                                        {{ task.updated_at.strftime('%d/%m/%Y %H:%M') }}
+                                    </li>
+                                    <li>
+                                        <small class="text-muted">ID da Tarefa:</small>
+                                        <br>
+                                        <code>{{ task.id }}</code>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="card">
+                            <div class="card-body">
+                                <h6><i class="fas fa-chart-line"></i> Análise de Eficiência</h6>
+                                {% if task.estimated_time and task.actual_time %}
+                                    {% set efficiency = (task.estimated_time / task.actual_time * 100)|int %}
+                                    <div class="progress mt-2" style="height: 20px;">
+                                        <div class="progress-bar {% if efficiency >= 100 %}bg-success{% elif efficiency >= 80 %}bg-warning{% else %}bg-danger{% endif %}"
+                                             role="progressbar" style="width: {{ efficiency }}%">
+                                            {{ efficiency }}%
+                                        </div>
+                                    </div>
+                                    <small class="text-muted mt-2 d-block">
+                                        {% if efficiency >= 100 %}
+                                            <i class="fas fa-check-circle text-success"></i>
+                                            Excelente! Você completou a tarefa dentro do tempo estimado.
+                                        {% elif efficiency >= 80 %}
+                                            <i class="fas fa-exclamation-circle text-warning"></i>
+                                            Bom! Você foi {{ 100 - efficiency }}% mais lento que o estimado.
+                                        {% else %}
+                                            <i class="fas fa-times-circle text-danger"></i>
+                                            Atenção! Você foi {{ 100 - efficiency }}% mais lento que o estimado.
+                                        {% endif %}
+                                    </small>
+                                {% else %}
+                                    <p class="text-muted">Complete os campos de tempo para ver a análise.</p>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Validação do formulário
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+
+    // Calcular eficiência em tempo real
+    const estimatedInput = document.getElementById('estimated_time');
+    const actualInput = document.getElementById('actual_time');
+
+    function calculateEfficiency() {
+        const estimated = parseFloat(estimatedInput.value) || 0;
+        const actual = parseFloat(actualInput.value) || 0;
+
+        if (estimated > 0 && actual > 0) {
+            const efficiency = Math.min((estimated / actual) * 100, 150);
+            return Math.round(efficiency);
+        }
+        return 0;
+    }
+
+    function updateEfficiencyDisplay() {
+        const efficiency = calculateEfficiency();
+        if (efficiency > 0) {
+            showAlert(`Eficiência atual: ${efficiency}%`, 'info', 3000);
+        }
+    }
+
+    estimatedInput.addEventListener('input', updateEfficiencyDisplay);
+    actualInput.addEventListener('input', updateEfficiencyDisplay);
+
+    // Preencher data mínima para vencimento
+    const dueDateInput = document.getElementById('due_date');
+    if (!dueDateInput.value) {
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        dueDateInput.min = tomorrow.toISOString().split('T')[0];
+    }
+});
+</script>
+{% endblock %}

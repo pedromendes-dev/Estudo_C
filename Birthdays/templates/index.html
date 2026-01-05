@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthdays</title>
+    <link rel="stylesheet" href="static/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Additional styles for edit/delete functionality */
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .edit-form {
+            display: none;
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        .edit-form.show {
+            display: block;
+        }
+
+        .form-group {
+            margin-bottom: 10px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 5px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background-color: #ffc107;
+            color: black;
+        }
+
+        .btn-sm {
+            padding: 3px 8px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Birthdays</h1>
+
+        <!-- Add Birthday Form -->
+        <div class="section">
+            <h2>Add a Birthday</h2>
+            <form action="/" method="post">
+                <div class="form-row">
+                    <div class="form-group">
+                        <input type="text" name="name" placeholder="Name" required autocomplete="off" autofocus>
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="month" placeholder="Month" min="1" max="12" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <input type="number" name="day" placeholder="Day" min="1" max="31" required autocomplete="off">
+                    </div>
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-plus"></i> Add Birthday
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- All Birthdays Table -->
+        <div class="section">
+            <h2>All Birthdays</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Name</th>
+                        <th>Birthday</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for birthday in birthdays %}
+                    <tr id="row-{{ birthday.id }}">
+                        <td>{{ birthday.name }}</td>
+                        <td>{{ birthday.month }}/{{ birthday.day }}</td>
+                        <td class="action-buttons">
+                            <button class="btn btn-warning btn-sm edit-btn" data-id="{{ birthday.id }}">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <form action="/delete" method="post" style="display: inline;">
+                                <input type="hidden" name="id" value="{{ birthday.id }}">
+                                <button type="submit" class="btn btn-danger btn-sm"
+                                        onclick="return confirm('Are you sure you want to delete this birthday?')">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <!-- Edit Form (hidden by default) -->
+                    <tr id="edit-form-{{ birthday.id }}" class="edit-form">
+                        <td colspan="3">
+                            <form action="/edit" method="post" class="edit-birthday-form">
+                                <input type="hidden" name="id" value="{{ birthday.id }}">
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <input type="text" name="name" value="{{ birthday.name }}"
+                                               class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="number" name="month" value="{{ birthday.month }}"
+                                               min="1" max="12" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <input type="number" name="day" value="{{ birthday.day }}"
+                                               min="1" max="31" class="form-control" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <button type="submit" class="btn btn-success btn-sm">
+                                            <i class="fas fa-check"></i> Save
+                                        </button>
+                                        <button type="button" class="btn btn-secondary btn-sm cancel-edit"
+                                                data-id="{{ birthday.id }}">
+                                            <i class="fas fa-times"></i> Cancel
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if not birthdays %}
+            <p class="no-birthdays">No birthdays yet. Add one above!</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // JavaScript for edit functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            // Edit button click handler
+            document.querySelectorAll('.edit-btn').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const editForm = document.getElementById(`edit-form-${id}`);
+                    const row = document.getElementById(`row-${id}`);
+
+                    // Hide the row and show the edit form
+                    row.style.display = 'none';
+                    editForm.classList.add('show');
+                });
+            });
+
+            // Cancel edit button click handler
+            document.querySelectorAll('.cancel-edit').forEach(button => {
+                button.addEventListener('click', function() {
+                    const id = this.getAttribute('data-id');
+                    const editForm = document.getElementById(`edit-form-${id}`);
+                    const row = document.getElementById(`row-${id}`);
+
+                    // Show the row and hide the edit form
+                    row.style.display = '';
+                    editForm.classList.remove('show');
+                });
+            });
+
+            // Validate form inputs
+            document.querySelectorAll('input[type="number"]').forEach(input => {
+                input.addEventListener('change', function() {
+                    if (this.name === 'month' && (this.value < 1 || this.value > 12)) {
+                        alert('Month must be between 1 and 12');
+                        this.value = '';
+                    }
+                    if (this.name === 'day' && (this.value < 1 || this.value > 31)) {
+                        alert('Day must be between 1 and 31');
+                        this.value = '';
+                    }
+                });
+            });
+
+            // Form validation for edit forms
+            document.querySelectorAll('.edit-birthday-form').forEach(form => {
+                form.addEventListener('submit', function(e) {
+                    const month = this.querySelector('input[name="month"]').value;
+                    const day = this.querySelector('input[name="day"]').value;
+
+                    if (month < 1 || month > 12) {
+                        e.preventDefault();
+                        alert('Month must be between 1 and 12');
+                        return false;
+                    }
+
+                    if (day < 1 || day > 31) {
+                        e.preventDefault();
+                        alert('Day must be between 1 and 31');
+                        return false;
+                    }
+
+                    return true;
+                });
+            });
+        });
+    </script>
+</body>
+</html>

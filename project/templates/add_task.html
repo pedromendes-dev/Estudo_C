@@ -1,0 +1,119 @@
+{% extends "layout.html" %}
+
+{% block title %}Adicionar Tarefa - TaskMaster AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card border-0 shadow-lg">
+            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus-circle"></i> Adicionar Tarefa
+                </h4>
+                <div id="priority-badge-container"></div>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('add_task') }}" class="needs-validation" novalidate>
+                    <div class="row mb-3">
+                        <div class="col-md-8">
+                            <label for="title" class="form-label">
+                                <i class="fas fa-heading"></i> Título da Tarefa *
+                            </label>
+                            <input type="text" class="form-control" id="title" name="title" required minlength="3" maxlength="200">
+                            <div class="invalid-feedback">Por favor, insira um título (3-200 caracteres).</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="priority" class="form-label">
+                                <i class="fas fa-flag"></i> Prioridade
+                            </label>
+                            <div class="input-group">
+                                <select class="form-select" id="priority" name="priority" required>
+                                    <option value="low">Baixa</option>
+                                    <option value="medium" selected>Média</option>
+                                    <option value="high">Alta</option>
+                                    <option value="critical">Crítica</option>
+                                </select>
+                                <button class="btn btn-outline-secondary" type="button" id="ai-priority-suggest" title="Sugerir prioridade com IA">
+                                    <i class="fas fa-robot"></i> Sugerir Prioridade com IA
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-12">
+                            <label for="description" class="form-label">
+                                <i class="fas fa-align-left"></i> Descrição
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="3" placeholder="Detalhe o que precisa ser feito"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="category" class="form-label">
+                                <i class="fas fa-tag"></i> Categoria
+                            </label>
+                            <select class="form-select" id="category" name="category">
+                                <option value="Geral">Geral</option>
+                                <option value="Trabalho">Trabalho</option>
+                                <option value="Estudo">Estudo</option>
+                                <option value="Pessoal">Pessoal</option>
+                                <option value="Saúde">Saúde</option>
+                                <option value="Financeiro">Financeiro</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="due_date" class="form-label">
+                                <i class="fas fa-calendar-day"></i> Data de Vencimento
+                            </label>
+                            <input type="date" class="form-control" id="due_date" name="due_date">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label for="estimated_time" class="form-label">
+                                <i class="fas fa-clock"></i> Tempo Estimado (minutos)
+                            </label>
+                            <input type="number" class="form-control" id="estimated_time" name="estimated_time" min="1" max="480" placeholder="Ex: 60">
+                        </div>
+                        <div class="col-md-6">
+                            <label for="tags" class="form-label">
+                                <i class="fas fa-tags"></i> Tags
+                            </label>
+                            <input type="text" class="form-control" id="tags" name="tags" placeholder="Ex: urgente, cliente, relatório">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 d-md-flex">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-save"></i> Salvar Tarefa
+                        </button>
+                        <a href="{{ url_for('tasks') }}" class="btn btn-outline-secondary btn-lg ms-md-2">
+                            <i class="fas fa-arrow-left"></i> Voltar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Ajuste simples para validação do Bootstrap
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+        }
+        form.classList.add('was-validated');
+    });
+});
+</script>
+{% endblock %}

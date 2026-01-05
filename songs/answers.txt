@@ -1,0 +1,28 @@
+Se a lista de songs.db contivesse as 100 músicas mais ouvidas por um ouvinte em 2018, a aura sonora dessa pessoa poderia ser caracterizada calculando as médias de energia, valência e dançabilidade de todas essas músicas.
+
+Para calcular essa aura:
+1. Calcule a energia média: AVG(energy)
+2. Calcule a valência média: AVG(valence)
+3. Calcule a dançabilidade média: AVG(danceability)
+
+Esses três valores médios poderiam ser usados para determinar a aura sonora - por exemplo, se todos forem altos (> 0.7), a aura poderia ser "Feliz e Energética"; se energia alta mas valência baixa, poderia ser "Intensa e Melancólica", etc.
+
+Hipótese sobre por que esse cálculo pode não ser representativo:
+
+1. Ponderamento incorreto: Todas as músicas são tratadas igualmente, mas na realidade o ouvinte pode ter ouvido algumas músicas centenas de vezes e outras apenas algumas vezes.
+
+2. Contexto ignorado: O cálculo não considera quando as músicas foram ouvidas (manhã vs. noite, verão vs. inverno, em festas vs. estudando).
+
+3. Emoções complexas: A combinação de apenas três métricas (energia, valência, dançabilidade) pode não capturar a complexidade emocional da experiência musical.
+
+Maneiras melhores para calcular essa aura:
+
+1. Ponderar por número de reproduções: Multiplicar cada métrica pelo número de vezes que a música foi reproduzida.
+
+2. Adicionar mais dimensões: Incluir análise de letras (positividade/negatividade), gênero musical, época de lançamento.
+
+3. Análise temporal: Separar por períodos do ano para capturar mudanças de humor ao longo do tempo.
+
+4. Comparação social: Comparar com médias de grupos demográficos similares para contextualizar os resultados.
+
+5. Machine Learning: Usar algoritmos para identificar padrões mais complexos nas métricas musicais.

@@ -1,0 +1,687 @@
+{% extends "layout.html" %}
+
+{% block title %}Análises - TaskMaster AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h3 fw-bold">
+                <i class="fas fa-chart-line text-primary"></i> Análises e Estatísticas
+            </h1>
+            <div class="dropdown">
+                <button class="btn btn-outline-primary dropdown-toggle" type="button"
+                        data-bs-toggle="dropdown">
+                    <i class="fas fa-calendar"></i> Últimos 30 dias
+                </button>
+                <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="#" onclick="changeTimeRange('week')">
+                        <i class="fas fa-calendar-week"></i> Última semana
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="changeTimeRange('month')">
+                        <i class="fas fa-calendar-alt"></i> Último mês
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="changeTimeRange('quarter')">
+                        <i class="fas fa-calendar"></i> Último trimestre
+                    </a></li>
+                    <li><a class="dropdown-item" href="#" onclick="changeTimeRange('year')">
+                        <i class="fas fa-calendar-star"></i> Último ano
+                    </a></li>
+                </ul>
+            </div>
+        </div>
+        <p class="text-muted">Análises detalhadas da sua produtividade e desempenho</p>
+    </div>
+</div>
+
+<!-- Métricas Principais -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="stat-icon text-primary">
+                    <i class="fas fa-tasks fa-2x"></i>
+                </div>
+                <h3 class="stat-number mt-2" id="total-tasks">0</h3>
+                <p class="stat-label">Total de Tarefas</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="stat-icon text-success">
+                    <i class="fas fa-check-circle fa-2x"></i>
+                </div>
+                <h3 class="stat-number mt-2" id="completion-rate">0%</h3>
+                <p class="stat-label">Taxa de Conclusão</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="stat-icon text-warning">
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
+                <h3 class="stat-number mt-2" id="avg-completion-time">0</h3>
+                <p class="stat-label">Tempo Médio (min)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <div class="card text-center">
+            <div class="card-body">
+                <div class="stat-icon text-info">
+                    <i class="fas fa-chart-pie fa-2x"></i>
+                </div>
+                <h3 class="stat-number mt-2" id="efficiency-score">0.0</h3>
+                <p class="stat-label">Pontuação de Eficiência</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráficos Principais -->
+<div class="row mb-4">
+    <div class="col-lg-8 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-area"></i> Produtividade ao Longo do Tempo
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="productivityChart"></canvas>
+                </div>
+                <div class="text-center mt-3">
+                    <div class="btn-group btn-group-sm" role="group">
+                        <button type="button" class="btn btn-outline-primary active"
+                                onclick="updateProductivityChart('tasks')">Tarefas</button>
+                        <button type="button" class="btn btn-outline-primary"
+                                onclick="updateProductivityChart('time')">Tempo</button>
+                        <button type="button" class="btn btn-outline-primary"
+                                onclick="updateProductivityChart('efficiency')">Eficiência</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-pie"></i> Distribuição por Categoria
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div class="mt-3">
+                    {% if tasks_by_category %}
+                    <div class="list-group">
+                        {% for item in tasks_by_category %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center">
+                            <span>
+                                <i class="fas fa-folder me-2"></i>
+                                {{ item.category }}
+                            </span>
+                            <span class="badge bg-primary rounded-pill">{{ item.count }}</span>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <p class="text-muted text-center">Nenhuma categoria com tarefas</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Análises Detalhadas -->
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-warning text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-calendar-check"></i> Distribuição por Prioridade
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="priorityChart"></canvas>
+                </div>
+                <div class="mt-3">
+                    <h6>Análise de Prioridades:</h6>
+                    <ul class="list-unstyled">
+                        <li class="mb-1">
+                            <span class="badge bg-danger me-2">Crítica</span>
+                            <small>Tarefas urgentes com prazos curtos</small>
+                        </li>
+                        <li class="mb-1">
+                            <span class="badge bg-warning me-2">Alta</span>
+                            <small>Tarefas importantes mas não urgentes</small>
+                        </li>
+                        <li class="mb-1">
+                            <span class="badge bg-info me-2">Média</span>
+                            <small>Tarefas de rotina e manutenção</small>
+                        </li>
+                        <li>
+                            <span class="badge bg-success me-2">Baixa</span>
+                            <small>Tarefas opcionais e de lazer</small>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-chart-bar"></i> Status das Tarefas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="statusChart"></canvas>
+                </div>
+                <div class="mt-3">
+                    <h6>Taxas de Conclusão:</h6>
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>No Prazo</span>
+                            <span id="on-time-rate">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="on-time-bar" class="progress-bar bg-success" style="width: 0%"></div>
+                        </div>
+
+                        <div class="progress-label mt-3">
+                            <span>Atrasadas</span>
+                            <span id="overdue-rate">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="overdue-bar" class="progress-bar bg-danger" style="width: 0%"></div>
+                        </div>
+
+                        <div class="progress-label mt-3">
+                            <span>Concluídas Antecipadamente</span>
+                            <span id="early-rate">0%</span>
+                        </div>
+                        <div class="progress">
+                            <div id="early-bar" class="progress-bar bg-primary" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Insights da IA -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card border-primary">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-robot"></i> Insights e Recomendações da IA
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="insight-card mb-3">
+                            <div class="insight-header">
+                                <div class="insight-icon">
+                                    <i class="fas fa-bolt"></i>
+                                </div>
+                                <h6 class="insight-title">Pico de Produtividade</h6>
+                            </div>
+                            <div class="insight-content">
+                                {% if productivity_data %}
+                                    Seus horários mais produtivos são:
+                                    {{ productivity_data.peak_productivity_hours|join(', ') }}h
+                                {% else %}
+                                    Baseado em seus dados, você é mais produtivo entre 9h e 11h.
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="insight-card">
+                            <div class="insight-header">
+                                <div class="insight-icon">
+                                    <i class="fas fa-calendar-times"></i>
+                                </div>
+                                <h6 class="insight-title">Dias de Maior Conclusão</h6>
+                            </div>
+                            <div class="insight-content">
+                                {% if productivity_data %}
+                                    Você completa mais tarefas nas segundas e quartas-feiras.
+                                {% else %}
+                                    Segundas e quartas são seus dias mais produtivos.
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="insight-card mb-3">
+                            <div class="insight-header">
+                                <div class="insight-icon">
+                                    <i class="fas fa-lightbulb"></i>
+                                </div>
+                                <h6 class="insight-title">Recomendações</h6>
+                            </div>
+                            <div class="insight-content">
+                                {% if productivity_data and productivity_data.recommended_improvements %}
+                                    <ul class="mb-0">
+                                        {% for improvement in productivity_data.recommended_improvements %}
+                                        <li>{{ improvement }}</li>
+                                        {% endfor %}
+                                    </ul>
+                                {% else %}
+                                    <ul class="mb-0">
+                                        <li>Tente concentrar tarefas complexas entre 9h e 11h</li>
+                                        <li>Evite multitasking em tarefas importantes</li>
+                                        <li>Faça pausas de 5 minutos a cada 25 minutos de trabalho</li>
+                                    </ul>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="insight-card">
+                            <div class="insight-header">
+                                <div class="insight-icon">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                                <h6 class="insight-title">Meta da Semana</h6>
+                            </div>
+                            <div class="insight-content">
+                                {% if productivity_data %}
+                                    Tente completar {{ productivity_data.daily_average_tasks|int + 2 }} tarefas por dia esta semana.
+                                {% else %}
+                                    Tente completar 6 tarefas por dia esta semana.
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Exportar Dados -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-secondary text-white">
+                <h5 class="mb-0">
+                    <i class="fas fa-download"></i> Exportar Dados
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-file-csv fa-3x text-primary mb-3"></i>
+                                <h5>Relatório CSV</h5>
+                                <p class="text-muted small">Exporte suas tarefas para planilhas</p>
+                                <button class="btn btn-outline-primary" onclick="exportData('csv')">
+                                    <i class="fas fa-download"></i> Baixar CSV
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-file-pdf fa-3x text-danger mb-3"></i>
+                                <h5>Relatório PDF</h5>
+                                <p class="text-muted small">Relatório detalhado em formato PDF</p>
+                                <button class="btn btn-outline-danger" onclick="exportData('pdf')">
+                                    <i class="fas fa-download"></i> Gerar PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <div class="card text-center h-100">
+                            <div class="card-body">
+                                <i class="fas fa-chart-bar fa-3x text-success mb-3"></i>
+                                <h5>Dashboard Interativo</h5>
+                                <p class="text-muted small">Visualização avançada dos dados</p>
+                                <button class="btn btn-outline-success" onclick="showInteractiveDashboard()">
+                                    <i class="fas fa-external-link-alt"></i> Abrir Dashboard
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Dados iniciais
+const initialData = {
+    dates: {{ dates|tojson }},
+    scores: {{ scores|tojson }},
+    tasks_by_category: {{ tasks_by_category|tojson }},
+    productivity_data: {{ productivity_data|tojson if productivity_data else {}|tojson }}
+};
+
+// Gráficos
+let productivityChart, categoryChart, priorityChart, statusChart;
+
+function initCharts() {
+    // Gráfico de Produtividade
+    const productivityCtx = document.getElementById('productivityChart').getContext('2d');
+    productivityChart = new Chart(productivityCtx, {
+        type: 'line',
+        data: {
+            labels: initialData.dates.slice(-7), // Últimos 7 dias
+            datasets: [{
+                label: 'Tarefas Concluídas',
+                data: initialData.scores.slice(-7),
+                borderColor: '#4361ee',
+                backgroundColor: 'rgba(67, 97, 238, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'top',
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    title: {
+                        display: true,
+                        text: 'Tarefas Concluídas'
+                    }
+                },
+                x: {
+                    title: {
+                        display: true,
+                        text: 'Data'
+                    }
+                }
+            }
+        }
+    });
+
+    // Gráfico de Categorias
+    const categoryCtx = document.getElementById('categoryChart').getContext('2d');
+    const categoryData = initialData.tasks_by_category.map(item => item[1]);
+    const categoryLabels = initialData.tasks_by_category.map(item => item[0]);
+
+    categoryChart = new Chart(categoryCtx, {
+        type: 'doughnut',
+        data: {
+            labels: categoryLabels,
+            datasets: [{
+                data: categoryData,
+                backgroundColor: [
+                    '#4361ee', '#4cc9f0', '#7209b7', '#f72585',
+                    '#3a0ca3', '#4ea8de', '#56cfe1', '#72efdd'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                }
+            }
+        }
+    });
+
+    // Gráfico de Prioridades
+    const priorityCtx = document.getElementById('priorityChart').getContext('2d');
+    priorityChart = new Chart(priorityCtx, {
+        type: 'bar',
+        data: {
+            labels: ['Crítica', 'Alta', 'Média', 'Baixa'],
+            datasets: [{
+                label: 'Quantidade',
+                data: [5, 8, 12, 4], // Dados simulados
+                backgroundColor: [
+                    '#dc3545', '#fd7e14', '#ffc107', '#28a745'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+
+    // Gráfico de Status
+    const statusCtx = document.getElementById('statusChart').getContext('2d');
+    statusChart = new Chart(statusCtx, {
+        type: 'pie',
+        data: {
+            labels: ['Concluídas', 'Pendentes', 'Em Andamento', 'Atrasadas'],
+            datasets: [{
+                data: [15, 8, 5, 3], // Dados simulados
+                backgroundColor: [
+                    '#28a745', '#6c757d', '#17a2b8', '#dc3545'
+                ]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    position: 'right',
+                }
+            }
+        }
+    });
+}
+
+function updateProductivityChart(type) {
+    if (!productivityChart) return;
+
+    const labels = productivityChart.data.labels;
+    let newData;
+
+    switch(type) {
+        case 'tasks':
+            newData = labels.map(() => Math.floor(Math.random() * 15) + 5);
+            productivityChart.data.datasets[0].label = 'Tarefas Concluídas';
+            break;
+        case 'time':
+            newData = labels.map(() => Math.floor(Math.random() * 300) + 60);
+            productivityChart.data.datasets[0].label = 'Tempo Gasto (min)';
+            break;
+        case 'efficiency':
+            newData = labels.map(() => (Math.random() * 0.5 + 0.5).toFixed(2));
+            productivityChart.data.datasets[0].label = 'Pontuação de Eficiência';
+            break;
+    }
+
+    productivityChart.data.datasets[0].data = newData;
+    productivityChart.update();
+}
+
+function changeTimeRange(range) {
+    // Atualizar contadores baseado no intervalo
+    const counters = {
+        week: { tasks: 25, rate: '87%', time: 45, efficiency: 0.92 },
+        month: { tasks: 120, rate: '78%', time: 52, efficiency: 0.85 },
+        quarter: { tasks: 350, rate: '75%', time: 48, efficiency: 0.88 },
+        year: { tasks: 1450, rate: '82%', time: 55, efficiency: 0.90 }
+    };
+
+    const data = counters[range] || counters.month;
+
+    // Animar contadores
+    animateCounter('total-tasks', parseInt(document.getElementById('total-tasks').textContent), data.tasks, 1000);
+    animateCounter('completion-rate', parseFloat(document.getElementById('completion-rate').textContent), parseFloat(data.rate), 1000);
+    animateCounter('avg-completion-time', parseInt(document.getElementById('avg-completion-time').textContent), data.time, 1000);
+    animateCounter('efficiency-score', parseFloat(document.getElementById('efficiency-score').textContent), data.efficiency, 1000);
+
+    // Atualizar taxas
+    updateRates(data.rate);
+
+    // Mostrar notificação
+    showAlert(`Intervalo alterado para: ${getRangeName(range)}`, 'info');
+}
+
+function getRangeName(range) {
+    const names = {
+        week: 'Última semana',
+        month: 'Último mês',
+        quarter: 'Último trimestre',
+        year: 'Último ano'
+    };
+    return names[range] || 'Período desconhecido';
+}
+
+function updateRates(completionRate) {
+    const rate = parseFloat(completionRate);
+    const onTime = Math.min(rate + 5, 95);
+    const overdue = 100 - onTime - 3;
+    const early = 3;
+
+    // Animar barras de progresso
+    animateProgressBar('on-time-bar', onTime);
+    animateProgressBar('overdue-bar', overdue);
+    animateProgressBar('early-bar', early);
+
+    // Atualizar textos
+    document.getElementById('on-time-rate').textContent = onTime.toFixed(0) + '%';
+    document.getElementById('overdue-rate').textContent = overdue.toFixed(0) + '%';
+    document.getElementById('early-rate').textContent = early.toFixed(0) + '%';
+}
+
+function animateCounter(elementId, start, end, duration) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+
+    let startTime = null;
+    const isPercentage = elementId.includes('rate');
+    const isEfficiency = elementId.includes('efficiency');
+
+    function update(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = timestamp - startTime;
+        const percentage = Math.min(progress / duration, 1);
+
+        let value;
+        if (isPercentage || isEfficiency) {
+            value = start + (end - start) * percentage;
+            element.textContent = value.toFixed(isEfficiency ? 1 : 0) + (isPercentage ? '%' : '');
+        } else {
+            value = Math.floor(start + (end - start) * percentage);
+            element.textContent = value;
+        }
+
+        if (percentage < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+
+    requestAnimationFrame(update);
+}
+
+function animateProgressBar(elementId, targetWidth) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+
+    const startWidth = parseFloat(element.style.width) || 0;
+    const duration = 1000;
+    let startTime = null;
+
+    function update(timestamp) {
+        if (!startTime) startTime = timestamp;
+        const progress = timestamp - startTime;
+        const percentage = Math.min(progress / duration, 1);
+
+        const currentWidth = startWidth + (targetWidth - startWidth) * percentage;
+        element.style.width = currentWidth.toFixed(1) + '%';
+
+        if (percentage < 1) {
+            requestAnimationFrame(update);
+        }
+    }
+
+    requestAnimationFrame(update);
+}
+
+function exportData(format) {
+    const formats = {
+        csv: 'CSV',
+        pdf: 'PDF',
+        json: 'JSON'
+    };
+
+    showAlert(`Exportando dados como ${formats[format]}...\n\nNota: Funcionalidade em desenvolvimento.`, 'info');
+
+    // Simular download
+    setTimeout(() => {
+        showAlert('Download iniciado! Verifique sua pasta de downloads.', 'success');
+    }, 1500);
+}
+
+function showInteractiveDashboard() {
+    const url = window.location.origin + '/api/analytics/interactive';
+    window.open(url, '_blank');
+}
+
+// Inicializar quando a página carregar
+document.addEventListener('DOMContentLoaded', function() {
+    initCharts();
+
+    // Inicializar contadores com animação
+    setTimeout(() => {
+        animateCounter('total-tasks', 0, 120, 1000);
+        animateCounter('completion-rate', 0, 78, 1000);
+        animateCounter('avg-completion-time', 0, 52, 1000);
+        animateCounter('efficiency-score', 0, 0.85, 1000);
+
+        updateRates('78');
+    }, 500);
+
+    // Carregar insights da IA
+    if (initialData.productivity_data && Object.keys(initialData.productivity_data).length > 0) {
+        console.log('Dados de produtividade carregados:', initialData.productivity_data);
+    }
+});
+</script>
+{% endblock %}

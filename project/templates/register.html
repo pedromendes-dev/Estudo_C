@@ -1,0 +1,460 @@
+{% extends "layout.html" %}
+
+{% block title %}Registro - TaskMaster AI{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-6">
+        <div class="card border-0 shadow-lg fade-in">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">
+                        <i class="fas fa-user-plus text-primary"></i> Criar Nova Conta
+                    </h2>
+                    <p class="text-muted">Junte-se ao TaskMaster AI e aumente sua produtividade</p>
+                </div>
+
+                <form method="POST" action="{{ url_for('register') }}" class="needs-validation" novalidate>
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user"></i> Nome de Usuário
+                            </label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                   required minlength="3" maxlength="20"
+                                   pattern="[a-zA-Z0-9_]+"
+                                   title="Apenas letras, números e sublinhado"
+                                   placeholder="ex: joao_silva">
+                            <div class="invalid-feedback">
+                                Por favor, insira um nome de usuário válido (3-20 caracteres, apenas letras, números e _).
+                            </div>
+                            <div class="form-text">
+                                Este será seu nome de exibição no sistema.
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> Email
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" required
+                                   placeholder="ex: seu@email.com">
+                            <div class="invalid-feedback">
+                                Por favor, insira um email válido.
+                            </div>
+                            <div class="form-text">
+                                Usaremos para notificações e recuperação de senha.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock"></i> Senha
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password"
+                                       required minlength="6"
+                                       pattern="^(?=.*[A-Za-z])(?=.*\d).{6,}$"
+                                       title="Pelo menos 6 caracteres, incluindo letra e número"
+                                       placeholder="Mínimo 6 caracteres">
+                                <button class="btn btn-outline-secondary" type="button" id="toggle-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback">
+                                A senha deve ter pelo menos 6 caracteres, incluindo letra e número.
+                            </div>
+                            <div class="password-strength mt-2">
+                                <small class="text-muted">Força da senha: <span id="password-strength-text">Fraca</span></small>
+                                <div class="progress" style="height: 5px;">
+                                    <div id="password-strength-bar" class="progress-bar bg-danger" style="width: 25%;"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="confirm_password" class="form-label">
+                                <i class="fas fa-lock"></i> Confirmar Senha
+                            </label>
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="confirm_password"
+                                       name="confirm_password" required
+                                       placeholder="Digite a senha novamente">
+                                <button class="btn btn-outline-secondary" type="button" id="toggle-confirm-password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                            <div class="invalid-feedback" id="confirm-password-feedback">
+                                As senhas não coincidem.
+                            </div>
+                            <div class="form-check mt-2">
+                                <input class="form-check-input" type="checkbox" id="show_password">
+                                <label class="form-check-label" for="show_password">
+                                    Mostrar senhas
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="terms" required>
+                            <label class="form-check-label" for="terms">
+                                Eu concordo com os <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">Termos de Serviço</a> e
+                                <a href="#" data-bs-toggle="modal" data-bs-target="#privacyModal">Política de Privacidade</a>
+                            </label>
+                            <div class="invalid-feedback">
+                                Você deve concordar com os termos para continuar.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="newsletter">
+                            <label class="form-check-label" for="newsletter">
+                                Desejo receber dicas de produtividade e novidades por email
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2 mb-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-user-plus"></i> Criar Conta
+                        </button>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-sign-in-alt"></i> Já tenho uma conta
+                        </a>
+                    </div>
+
+                    <div class="text-center">
+                        <p class="text-muted mb-2">Ou registre-se com:</p>
+                        <div class="d-flex justify-content-center gap-2">
+                            <button type="button" class="btn btn-outline-danger">
+                                <i class="fab fa-google"></i> Google
+                            </button>
+                            <button type="button" class="btn btn-outline-dark">
+                                <i class="fab fa-github"></i> GitHub
+                            </button>
+                            <button type="button" class="btn btn-outline-primary">
+                                <i class="fab fa-microsoft"></i> Microsoft
+                            </button>
+                        </div>
+                    </div>
+                </form>
+
+                <div class="text-center mt-4">
+                    <p class="text-muted mb-0">
+                        <i class="fas fa-shield-alt"></i> Seus dados estão seguros conosco
+                    </p>
+                    <small class="text-muted">
+                        Criptografamos todas as senhas e protegemos suas informações
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-4">
+            <p class="text-muted">
+                Ao criar uma conta, você concorda que leu e entendeu nossa
+                <a href="#" data-bs-toggle="modal" data-bs-target="#termsModal">política de uso</a>.
+            </p>
+            <p class="text-muted small">
+                <i class="fas fa-info-circle"></i> Precisa de ajuda? <a href="mailto:suporte@taskmaster.ai">Contate nosso suporte</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Termos de Serviço -->
+<div class="modal fade" id="termsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-file-contract"></i> Termos de Serviço</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Aceitação dos Termos</h6>
+                <p>Ao acessar e usar o TaskMaster AI, você concorda com estes termos de serviço.</p>
+
+                <h6>2. Uso do Serviço</h6>
+                <p>Você concorda em usar o serviço apenas para fins legais e de acordo com estes termos.</p>
+
+                <h6>3. Conta do Usuário</h6>
+                <p>Você é responsável por manter a confidencialidade de sua conta e senha.</p>
+
+                <h6>4. Propriedade Intelectual</h6>
+                <p>Todo o conteúdo do TaskMaster AI é propriedade dos desenvolvedores ou licenciado para uso.</p>
+
+                <h6>5. Limitação de Responsabilidade</h6>
+                <p>O TaskMaster AI não se responsabiliza por perdas diretas ou indiretas resultantes do uso do serviço.</p>
+
+                <h6>6. Modificações no Serviço</h6>
+                <p>Reservamo-nos o direito de modificar ou descontinuar o serviço a qualquer momento.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Política de Privacidade -->
+<div class="modal fade" id="privacyModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-user-shield"></i> Política de Privacidade</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <h6>1. Informações Coletadas</h6>
+                <p>Coletamos apenas informações necessárias para o funcionamento do serviço: nome de usuário, email e senha criptografada.</p>
+
+                <h6>2. Uso das Informações</h6>
+                <p>As informações são usadas apenas para fornecer e melhorar o serviço TaskMaster AI.</p>
+
+                <h6>3. Proteção de Dados</h6>
+                <p>Implementamos medidas de segurança para proteger suas informações contra acesso não autorizado.</p>
+
+                <h6>4. Cookies</h6>
+                <p>Utilizamos cookies apenas para manter sua sessão ativa e melhorar a experiência do usuário.</p>
+
+                <h6>5. Seus Direitos</h6>
+                <p>Você tem o direito de acessar, corrigir ou excluir suas informações pessoais a qualquer momento.</p>
+
+                <h6>6. Compartilhamento de Dados</h6>
+                <p>Não compartilhamos seus dados pessoais com terceiros sem seu consentimento explícito.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Fechar</button>
+                <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Entendi</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const passwordInput = document.getElementById('password');
+    const confirmPasswordInput = document.getElementById('confirm_password');
+    const showPasswordCheckbox = document.getElementById('show_password');
+    const togglePasswordBtn = document.getElementById('toggle-password');
+    const toggleConfirmPasswordBtn = document.getElementById('toggle-confirm-password');
+    const strengthBar = document.getElementById('password-strength-bar');
+    const strengthText = document.getElementById('password-strength-text');
+    const usernameInput = document.getElementById('username');
+    const emailInput = document.getElementById('email');
+
+    // Mostrar/ocultar senhas individuais
+    togglePasswordBtn.addEventListener('click', function() {
+        const type = passwordInput.type === 'password' ? 'text' : 'password';
+        passwordInput.type = type;
+        this.querySelector('i').className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+
+    toggleConfirmPasswordBtn.addEventListener('click', function() {
+        const type = confirmPasswordInput.type === 'password' ? 'text' : 'password';
+        confirmPasswordInput.type = type;
+        this.querySelector('i').className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+
+    // Mostrar/ocultar todas as senhas
+    showPasswordCheckbox.addEventListener('change', function() {
+        const type = this.checked ? 'text' : 'password';
+        passwordInput.type = type;
+        confirmPasswordInput.type = type;
+
+        // Atualizar ícones
+        togglePasswordBtn.querySelector('i').className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+        toggleConfirmPasswordBtn.querySelector('i').className = type === 'password' ? 'fas fa-eye' : 'fas fa-eye-slash';
+    });
+
+    // Verificar força da senha
+    passwordInput.addEventListener('input', function() {
+        const password = this.value;
+        let strength = 0;
+
+        // Critérios de força
+        if (password.length >= 6) strength += 25;
+        if (password.length >= 8) strength += 25;
+        if (/[A-Z]/.test(password)) strength += 25;
+        if (/[0-9]/.test(password)) strength += 25;
+        if (/[^A-Za-z0-9]/.test(password)) strength += 25;
+
+        // Limitar a 100%
+        strength = Math.min(strength, 100);
+
+        // Atualizar barra e texto
+        strengthBar.style.width = strength + '%';
+
+        if (strength < 50) {
+            strengthBar.className = 'progress-bar bg-danger';
+            strengthText.textContent = 'Fraca';
+            strengthText.className = 'text-danger';
+        } else if (strength < 75) {
+            strengthBar.className = 'progress-bar bg-warning';
+            strengthText.textContent = 'Média';
+            strengthText.className = 'text-warning';
+        } else if (strength < 90) {
+            strengthBar.className = 'progress-bar bg-info';
+            strengthText.textContent = 'Forte';
+            strengthText.className = 'text-info';
+        } else {
+            strengthBar.className = 'progress-bar bg-success';
+            strengthText.textContent = 'Muito Forte';
+            strengthText.className = 'text-success';
+        }
+
+        // Verificar confirmação de senha
+        validatePasswordMatch();
+    });
+
+    // Validar confirmação de senha
+    confirmPasswordInput.addEventListener('input', validatePasswordMatch);
+
+    function validatePasswordMatch() {
+        const password = passwordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        const feedback = document.getElementById('confirm-password-feedback');
+
+        if (confirmPassword === '') {
+            confirmPasswordInput.setCustomValidity('');
+            feedback.style.display = 'none';
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            confirmPasswordInput.setCustomValidity('As senhas não coincidem');
+            feedback.style.display = 'block';
+            feedback.className = 'invalid-feedback d-block';
+            confirmPasswordInput.classList.add('is-invalid');
+        } else {
+            confirmPasswordInput.setCustomValidity('');
+            feedback.style.display = 'none';
+            confirmPasswordInput.classList.remove('is-invalid');
+            confirmPasswordInput.classList.add('is-valid');
+        }
+    }
+
+    // Validar nome de usuário em tempo real
+    usernameInput.addEventListener('input', function() {
+        const username = this.value;
+        const pattern = /^[a-zA-Z0-9_]+$/;
+
+        if (!pattern.test(username)) {
+            this.setCustomValidity('Use apenas letras, números e sublinhado');
+            this.classList.add('is-invalid');
+        } else if (username.length < 3) {
+            this.setCustomValidity('Mínimo 3 caracteres');
+            this.classList.add('is-invalid');
+        } else if (username.length > 20) {
+            this.setCustomValidity('Máximo 20 caracteres');
+            this.classList.add('is-invalid');
+        } else {
+            this.setCustomValidity('');
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    // Validar email em tempo real
+    emailInput.addEventListener('input', function() {
+        const email = this.value;
+        const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailPattern.test(email)) {
+            this.setCustomValidity('Por favor, insira um email válido');
+            this.classList.add('is-invalid');
+        } else {
+            this.setCustomValidity('');
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        }
+    });
+
+    // Validação do formulário
+    const form = document.querySelector('form');
+    form.addEventListener('submit', function(event) {
+        if (!form.checkValidity()) {
+            event.preventDefault();
+            event.stopPropagation();
+
+            // Focar no primeiro campo inválido
+            const invalidFields = form.querySelectorAll(':invalid');
+            if (invalidFields.length > 0) {
+                invalidFields[0].focus();
+            }
+        }
+        form.classList.add('was-validated');
+    }, false);
+
+    // Prevenir envio com Enter em campos individuais (exceto botão)
+    const inputs = form.querySelectorAll('input');
+    inputs.forEach(input => {
+        input.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter' && this.type !== 'submit') {
+                e.preventDefault();
+                // Mover para o próximo campo
+                const formElements = Array.from(form.elements);
+                const currentIndex = formElements.indexOf(this);
+                if (currentIndex < formElements.length - 1) {
+                    formElements[currentIndex + 1].focus();
+                }
+            }
+        });
+    });
+
+    // Verificar disponibilidade de nome de usuário (simulado)
+    usernameInput.addEventListener('blur', function() {
+        if (this.value.length >= 3) {
+            // Simular verificação no servidor
+            const takenUsernames = ['admin', 'demo', 'test', 'user'];
+            if (takenUsernames.includes(this.value.toLowerCase())) {
+                showAlert(`O nome de usuário "${this.value}" já está em uso.`, 'warning');
+            }
+        }
+    });
+
+    // Helper para mostrar alertas
+    window.showAlert = function(message, type = 'info', duration = 5000) {
+        const alertDiv = document.createElement('div');
+        alertDiv.className = `alert alert-${type} alert-dismissible fade show position-fixed`;
+        alertDiv.style.cssText = `
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 300px;
+            max-width: 400px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        `;
+        alertDiv.innerHTML = `
+            <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'} me-2"></i>
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+
+        document.body.appendChild(alertDiv);
+
+        // Remover automaticamente após o tempo especificado
+        setTimeout(() => {
+            if (alertDiv.parentNode) {
+                const bsAlert = new bootstrap.Alert(alertDiv);
+                bsAlert.close();
+            }
+        }, duration);
+    };
+
+    // Foco automático no campo de usuário
+    setTimeout(() => {
+        usernameInput.focus();
+    }, 300);
+});
+</script>
+{% endblock %}

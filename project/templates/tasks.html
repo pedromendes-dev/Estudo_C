@@ -1,0 +1,451 @@
+{% extends "layout.html" %}
+
+{% block title %}Minhas Tarefas - TaskMaster AI{% endblock %}
+
+{% block head %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <h1 class="h3 fw-bold">
+                <i class="fas fa-tasks text-primary"></i> Minhas Tarefas
+            </h1>
+            <div>
+                <a href="{{ url_for('add_task') }}" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Nova Tarefa
+                </a>
+                <button class="btn btn-outline-primary" data-bs-toggle="modal" data-bs-target="#importModal">
+                    <i class="fas fa-file-import"></i> Importar
+                </button>
+            </div>
+        </div>
+        <p class="text-muted">Gerencie todas as suas tarefas em um só lugar</p>
+    </div>
+</div>
+
+<!-- Filtros Rápidos -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 fw-bold mb-3">Filtrar suas tarefas</h2>
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label for="status-filter" class="form-label">Status</label>
+                        <select class="form-select" id="status-filter">
+                            <option value="all" {% if filter_status == 'all' %}selected{% endif %}>Todos</option>
+                            <option value="pending" {% if filter_status == 'pending' %}selected{% endif %}>Pendentes</option>
+                            <option value="in_progress" {% if filter_status == 'in_progress' %}selected{% endif %}>Em Andamento</option>
+                            <option value="completed" {% if filter_status == 'completed' %}selected{% endif %}>Concluídas</option>
+                            <option value="overdue" {% if filter_status == 'overdue' %}selected{% endif %}>Atrasadas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="priority-filter" class="form-label">Prioridade</label>
+                        <select class="form-select" id="priority-filter">
+                            <option value="all" {% if filter_priority == 'all' %}selected{% endif %}>Todas</option>
+                            <option value="critical" {% if filter_priority == 'critical' %}selected{% endif %}>Crítica</option>
+                            <option value="high" {% if filter_priority == 'high' %}selected{% endif %}>Alta</option>
+                            <option value="medium" {% if filter_priority == 'medium' %}selected{% endif %}>Média</option>
+                            <option value="low" {% if filter_priority == 'low' %}selected{% endif %}>Baixa</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="category-filter" class="form-label">Categoria</label>
+                        <select class="form-select" id="category-filter">
+                            <option value="all">Todas</option>
+                            <option value="Trabalho">Trabalho</option>
+                            <option value="Estudo">Estudo</option>
+                            <option value="Pessoal">Pessoal</option>
+                            <option value="Outros">Outros</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <button class="btn btn-outline-secondary btn-sm" id="filter-toggle">
+                            <i class="fas fa-filter"></i> Filtros Avançados
+                            <i class="fas fa-chevron-down ms-1"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Filtros Avançados (Ocultos inicialmente) -->
+                <div class="row mt-3 d-none" id="advanced-filters">
+                    <div class="col-md-3">
+                        <label for="date-filter" class="form-label">Data</label>
+                        <select class="form-select" id="date-filter">
+                            <option value="all">Qualquer data</option>
+                            <option value="today">Hoje</option>
+                            <option value="week">Esta semana</option>
+                            <option value="month">Este mês</option>
+                            <option value="overdue">Atrasadas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="time-filter" class="form-label">Tempo Estimado</label>
+                        <select class="form-select" id="time-filter">
+                            <option value="0">Qualquer tempo</option>
+                            <option value="15">≤ 15 min</option>
+                            <option value="30">≤ 30 min</option>
+                            <option value="60">≤ 1 hora</option>
+                            <option value="120">≤ 2 horas</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="sort-by" class="form-label">Ordenar por</label>
+                        <select class="form-select" id="sort-by">
+                            <option value="due_date">Data de Vencimento</option>
+                            <option value="priority">Prioridade</option>
+                            <option value="created_at">Data de Criação</option>
+                            <option value="title">Título</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label for="sort-order" class="form-label">Ordem</label>
+                        <select class="form-select" id="sort-order">
+                            <option value="asc">Crescente</option>
+                            <option value="desc">Decrescente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="input-group">
+                            <span class="input-group-text">
+                                <i class="fas fa-search"></i>
+                            </span>
+                            <input type="text" class="form-control" id="task-search"
+                                   placeholder="Buscar tarefas por título ou descrição...">
+                            <button class="btn btn-outline-secondary" type="button" id="clear-search">
+                                Limpar
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contador e Ações em Massa -->
+<div class="row mb-3">
+    <div class="col-12">
+        <div class="d-flex justify-content-between align-items-center">
+            <div>
+                <span class="badge bg-primary" id="task-count">{{ tasks|length }} tarefas</span>
+                <span class="badge bg-success ms-2" id="completed-count">
+                    {{ tasks|selectattr('status', 'equalto', 'completed')|list|length }} concluídas
+                </span>
+            </div>
+
+            <div class="d-none" id="bulk-actions">
+                <span class="me-2">
+                    <span id="selected-count">0</span> selecionadas
+                </span>
+                <div class="btn-group">
+                    <button class="btn btn-sm btn-success" id="bulk-complete">
+                        <i class="fas fa-check"></i> Concluir
+                    </button>
+                    <button class="btn btn-sm btn-warning" id="bulk-priority-btn" data-bs-toggle="dropdown">
+                        <i class="fas fa-flag"></i> Prioridade
+                    </button>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="#" data-priority="critical">Crítica</a></li>
+                        <li><a class="dropdown-item" href="#" data-priority="high">Alta</a></li>
+                        <li><a class="dropdown-item" href="#" data-priority="medium">Média</a></li>
+                        <li><a class="dropdown-item" href="#" data-priority="low">Baixa</a></li>
+                    </ul>
+                    <button class="btn btn-sm btn-danger" id="bulk-delete">
+                        <i class="fas fa-trash"></i> Excluir
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Tarefas -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-body p-0">
+                {% if tasks %}
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead>
+                            <tr>
+                                <th width="50">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="select-all">
+                                    </div>
+                                </th>
+                                <th>Título</th>
+                                <th>Prioridade</th>
+                                <th>Status</th>
+                                <th>Categoria</th>
+                                <th>Prazo</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for task in tasks %}
+                            <tr class="task-row"
+                                data-task-id="{{ task.id }}"
+                                data-priority="{{ task.priority }}"
+                                data-status="{{ task.status }}"
+                                data-category="{{ task.category }}"
+                                data-due-date="{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '' }}"
+                                data-estimated-time="{{ task.estimated_time or 0 }}">
+                                <td>
+                                    <div class="form-check task-checkbox">
+                                        <input class="form-check-input" type="checkbox"
+                                               value="{{ task.id }}" {% if task.status == 'completed' %}disabled{% endif %}>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-start">
+                                        <div>
+                                            <h6 class="mb-1 task-title {% if task.status == 'completed' %}text-decoration-line-through text-muted{% endif %}">
+                                                {{ task.title }}
+                                            </h6>
+                                            <small class="text-muted task-description">
+                                                {{ task.description[:80] }}{% if task.description|length > 80 %}...{% endif %}
+                                            </small>
+                                        </div>
+                                        {% if task.ai_suggested_priority and task.ai_suggested_priority != task.priority %}
+                                        <span class="badge bg-info ms-2" title="Sugerido pela IA">
+                                            IA: {{ task.ai_suggested_priority }}
+                                        </span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-priority-{{ task.priority }}">
+                                        {{ task.priority|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-status-{{ task.status }}">
+                                        {{ task.status|replace('_', ' ')|title }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="badge bg-secondary">
+                                        {{ task.category }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="task-due-date" data-due-date="{{ task.due_date.strftime('%Y-%m-%d') if task.due_date else '' }}">
+                                        {% if task.due_date %}
+                                            {% set days_left = (task.due_date.date() - date_today).days %}
+                                            {% if days_left < 0 %}
+                                                <span class="text-danger">
+                                                    <i class="fas fa-exclamation-triangle"></i>
+                                                    Atrasada {{ -days_left }} dia(s)
+                                                </span>
+                                            {% elif days_left == 0 %}
+                                                <span class="text-warning">
+                                                    <i class="fas fa-clock"></i> Hoje
+                                                </span>
+                                            {% elif days_left == 1 %}
+                                                <span class="text-warning">
+                                                    <i class="fas fa-clock"></i> Amanhã
+                                                </span>
+                                            {% elif days_left <= 7 %}
+                                                <span class="text-info">
+                                                    Em {{ days_left }} dias
+                                                </span>
+                                            {% else %}
+                                                {{ task.due_date.strftime('%d/%m/%Y') }}
+                                            {% endif %}
+                                        {% else %}
+                                            <span class="text-muted">Sem prazo</span>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        {% if task.status != 'completed' %}
+                                        <button class="btn btn-outline-success btn-complete"
+                                                data-task-id="{{ task.id }}" title="Concluir">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                        {% endif %}
+                                        <a href="{{ url_for('edit_task', task_id=task.id) }}"
+                                           class="btn btn-outline-primary" title="Editar">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="{{ url_for('delete_task', task_id=task.id) }}"
+                                           class="btn btn-outline-danger" title="Excluir"
+                                           onclick="return confirm('Tem certeza que deseja excluir esta tarefa?')">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="text-center py-5">
+                    <i class="fas fa-inbox fa-4x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma tarefa encontrada</h5>
+                    <p class="text-muted mb-4">Crie sua primeira tarefa ou ajuste os filtros</p>
+                    <a href="{{ url_for('add_task') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Criar Primeira Tarefa
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+
+            {% if tasks %}
+            <div class="card-footer">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <small class="text-muted">
+                            Mostrando {{ tasks|length }} de {{ tasks|length }} tarefas
+                        </small>
+                    </div>
+                    <div>
+                        <button class="btn btn-sm btn-outline-secondary" id="export-tasks">
+                            <i class="fas fa-download"></i> Exportar
+                        </button>
+                        <button class="btn btn-sm btn-outline-secondary" id="print-tasks">
+                            <i class="fas fa-print"></i> Imprimir
+                        </button>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<!-- Modal Importar Tarefas -->
+<div class="modal fade" id="importModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="fas fa-file-import"></i> Importar Tarefas</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label">Selecione o formato:</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check" name="import-format" id="format-csv" autocomplete="off" checked>
+                        <label class="btn btn-outline-primary" for="format-csv">CSV</label>
+
+                        <input type="radio" class="btn-check" name="import-format" id="format-json" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="format-json">JSON</label>
+
+                        <input type="radio" class="btn-check" name="import-format" id="format-txt" autocomplete="off">
+                        <label class="btn btn-outline-primary" for="format-txt">Texto</label>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="import-file" class="form-label">Arquivo:</label>
+                    <input type="file" class="form-control" id="import-file" accept=".csv,.json,.txt">
+                    <div class="form-text">
+                        Formatos suportados: CSV, JSON, texto simples
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Opções:</label>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="import-overwrite">
+                        <label class="form-check-label" for="import-overwrite">
+                            Substituir tarefas existentes
+                        </label>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="import-ignore-duplicates">
+                        <label class="form-check-label" for="import-ignore-duplicates">
+                            Ignorar duplicatas
+                        </label>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fas fa-info-circle"></i>
+                    <small>
+                        Certifique-se de que o arquivo tenha as colunas: título, descrição, prioridade, categoria, data_vencimento
+                    </small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="start-import">
+                    <i class="fas fa-upload"></i> Importar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/tasks.js') }}"></script>
+<script>
+// Inicializar gerenciador de tarefas
+document.addEventListener('DOMContentLoaded', function() {
+    // Inicializar funcionalidades
+    TasksManager.initDragAndDrop();
+    TasksManager.initAdvancedFilters();
+    TasksManager.initBulkActions();
+    TasksManager.initInlineEditor();
+    TasksManager.initReminders();
+
+    // Exportar tarefas
+    document.getElementById('export-tasks').addEventListener('click', function() {
+        const format = confirm('Exportar como CSV? (Cancelar para JSON)') ? 'csv' : 'json';
+        alert(`Exportando tarefas como ${format.toUpperCase()}...\n\nNota: Funcionalidade em desenvolvimento.`);
+    });
+
+    // Imprimir tarefas
+    document.getElementById('print-tasks').addEventListener('click', function() {
+        window.print();
+    });
+
+    // Importar tarefas
+    document.getElementById('start-import').addEventListener('click', function() {
+        const fileInput = document.getElementById('import-file');
+        if (!fileInput.files.length) {
+            alert('Por favor, selecione um arquivo.');
+            return;
+        }
+
+        alert('Importação iniciada...\n\nNota: Funcionalidade em desenvolvimento.');
+        const modal = bootstrap.Modal.getInstance(document.getElementById('importModal'));
+        modal.hide();
+    });
+
+    // Atualizar contadores
+    function updateCounters() {
+        const totalTasks = document.querySelectorAll('.task-row').length;
+        const completedTasks = document.querySelectorAll('.task-row[data-status="completed"]').length;
+
+        document.getElementById('task-count').textContent = `${totalTasks} tarefas`;
+        document.getElementById('completed-count').textContent = `${completedTasks} concluídas`;
+    }
+
+    // Observar mudanças na tabela
+    const observer = new MutationObserver(updateCounters);
+    const tableBody = document.querySelector('tbody');
+    if (tableBody) {
+        observer.observe(tableBody, { childList: true, subtree: true });
+    }
+
+    updateCounters();
+});
+</script>
+{% endblock %}

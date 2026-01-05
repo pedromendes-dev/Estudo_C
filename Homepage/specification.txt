@@ -1,0 +1,30 @@
+HTML TAGS USED (10 distinct tags):
+1. <nav> - Navigation bar with Bootstrap classes
+2. <section> - Organizing content into semantic sections
+3. <header> - Hero section at the top of the homepage
+4. <footer> - Footer section at the bottom of each page
+5. <button> - Interactive buttons throughout the site
+6. <form> - Contact form with input fields
+7. <input> - Text input fields in the contact form
+8. <textarea> - Message area in the contact form
+9. <ul> and <li> - Unordered lists for navigation and content
+10. <i> - Font Awesome icons for visual elements
+
+CSS PROPERTIES USED (5 different properties):
+1. background-color - Setting background colors for sections and cards
+2. border-radius - Creating rounded corners for cards and buttons
+3. box-shadow - Adding depth and elevation to cards
+4. transform - Animating elements on hover (scale, translate)
+5. transition - Smooth transitions for hover effects and animations
+
+BOOTSTRAP USAGE:
+I used Bootstrap for responsive layout (container, row, col classes), navigation bar,
+cards, buttons, and forms. This ensured mobile-friendly design and consistent styling.
+
+JAVASCRIPT FUNCTIONALITY:
+I implemented interactive features including:
+- A "Fun Fact" button that displays random facts about me
+- Form validation and submission feedback in the contact page
+- Hover animations for cards and buttons
+- A dark mode toggle button
+- Copy-to-clipboard functionality for email
